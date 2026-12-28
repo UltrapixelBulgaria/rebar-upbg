@@ -1,6 +1,7 @@
 package io.github.pylonmc.rebar.item
 
 import io.github.pylonmc.rebar.item.interfaces.InventoryTickerRebarItem
+import io.github.pylonmc.rebar.item.research.Research.Companion.canUse
 import org.bukkit.Bukkit
 
 internal class RebarInventoryTicker : Runnable {
@@ -9,7 +10,8 @@ internal class RebarInventoryTicker : Runnable {
         for (player in Bukkit.getOnlinePlayers()) {
             for (item in player.inventory) {
                 val rebarItem = RebarItem.fromStack(item, InventoryTickerRebarItem::class.java)
-                if (rebarItem is InventoryTickerRebarItem && count % rebarItem.baseTickInterval == 0L) {
+                if (rebarItem is InventoryTickerRebarItem && count % rebarItem.baseTickInterval == 0L
+                    && (rebarItem !is RebarItem || player.canUse(rebarItem as RebarItem))) {
                     rebarItem.onTick(player)
                 }
             }
