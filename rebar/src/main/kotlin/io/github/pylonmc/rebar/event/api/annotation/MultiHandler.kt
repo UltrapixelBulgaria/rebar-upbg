@@ -1,6 +1,8 @@
 package io.github.pylonmc.rebar.event.api.annotation
 
+import io.github.pylonmc.rebar.config.RebarConfig
 import io.github.pylonmc.rebar.event.api.MultiListener
+import io.github.pylonmc.rebar.item.RebarItem
 import io.github.pylonmc.rebar.util.isSubclassOf
 import org.bukkit.event.Cancellable
 import org.bukkit.event.Event
@@ -33,6 +35,9 @@ object MultiHandlers {
         event: E,
         priority: EventPriority
     ) {
+        // Every item of Rebar and its addons gets its events here, so none of them works in a disabled world
+        if (handler is RebarItem && RebarConfig.isDisabledIn(event)) return
+
         val directClass = handler::class.java
         val handlerMap = HANDLERS.computeIfAbsent(directClass) { _ -> mutableMapOf() }
         val eventClass = event::class.java

@@ -192,6 +192,10 @@ metrics-save-interval-ticks: 6000
 # those items can't be crafted.
 disabled-items: []
 
+# Names of the worlds where Rebar items and blocks cannot be used or placed, for example arenas or duels.
+# Blocks that are already placed there keep working.
+disabled-worlds: []
+
 custom-armor-textures:
   # Should Rebar support modifying the equipment component of armor items to use custom armor textures?
   # If a player has no resource pack that adds textures installed, and has armor textures enabled the armor will appear invisible.

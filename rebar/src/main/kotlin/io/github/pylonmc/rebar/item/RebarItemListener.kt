@@ -1,5 +1,6 @@
 package io.github.pylonmc.rebar.item
 
+import io.github.pylonmc.rebar.config.RebarConfig
 import com.destroystokyo.paper.event.player.PlayerReadyArrowEvent
 import io.github.pylonmc.rebar.Rebar
 import io.github.pylonmc.rebar.block.BlockStorage
@@ -72,7 +73,7 @@ internal object RebarItemListener : Listener {
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     private fun handle(event: PlayerItemDamageEvent) {
         val rebarItem = RebarItemSchema.fromStack(event.item)
-        if (rebarItem != null) {
+        if (rebarItem != null && !RebarConfig.isDisabledIn(event.player.world)) {
             event.player.canUse(rebarItem, true)
         }
     }
@@ -80,7 +81,7 @@ internal object RebarItemListener : Listener {
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     private fun handle(event: PlayerItemBreakEvent) {
         val rebarItem = RebarItemSchema.fromStack(event.brokenItem)
-        if (rebarItem != null) {
+        if (rebarItem != null && !RebarConfig.isDisabledIn(event.player.world)) {
             event.player.canUse(rebarItem, true)
         }
     }
@@ -102,7 +103,7 @@ internal object RebarItemListener : Listener {
         }
 
         val rebarItemOffHand = RebarItemSchema.fromStack(event.player.inventory.itemInOffHand)
-        if (rebarItemOffHand != null && !event.player.canUse(rebarItemOffHand, true)) {
+        if (rebarItemOffHand != null && !RebarConfig.isDisabledIn(event.player.world) && !event.player.canUse(rebarItemOffHand, true)) {
             event.isCancelled = true
         }
     }
@@ -124,7 +125,7 @@ internal object RebarItemListener : Listener {
         }
 
         val rebarItemOffHand = RebarItemSchema.fromStack(event.player.inventory.itemInOffHand)
-        if (rebarItemOffHand != null && !event.player.canUse(rebarItemOffHand, true)) {
+        if (rebarItemOffHand != null && !RebarConfig.isDisabledIn(event.player.world) && !event.player.canUse(rebarItemOffHand, true)) {
             event.isCancelled = true
         }
     }
@@ -141,7 +142,7 @@ internal object RebarItemListener : Listener {
         }
 
         val rebarItemOffHand = RebarItemSchema.fromStack(damager.inventory.itemInOffHand)
-        if (rebarItemOffHand != null && !damager.canUse(rebarItemOffHand, true)) {
+        if (rebarItemOffHand != null && !RebarConfig.isDisabledIn(damager.world) && !damager.canUse(rebarItemOffHand, true)) {
             event.isCancelled = true
         }
     }
@@ -149,7 +150,7 @@ internal object RebarItemListener : Listener {
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     private fun handle(event: EntityDeathEvent) {
         val killer = event.damageSource.causingEntity
-        if (killer !is Player) return
+        if (killer !is Player || RebarConfig.isDisabledIn(killer.world)) return // cancelling would make the victim immortal
         val rebarItemMainHand = RebarItemSchema.fromStack(killer.inventory.itemInMainHand)
         if (rebarItemMainHand != null && !killer.canUse(rebarItemMainHand, true)) {
             event.isCancelled = true
@@ -157,7 +158,7 @@ internal object RebarItemListener : Listener {
         }
 
         val rebarItemOffHand = RebarItemSchema.fromStack(killer.inventory.itemInOffHand)
-        if (rebarItemOffHand != null && !killer.canUse(rebarItemOffHand, true)) {
+        if (rebarItemOffHand != null && !RebarConfig.isDisabledIn(killer.world) && !killer.canUse(rebarItemOffHand, true)) {
             event.isCancelled = true
         }
     }

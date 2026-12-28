@@ -313,6 +313,11 @@ class Research(
                 return false
             }
 
+            if (RebarConfig.isDisabledIn(this.world)) {
+                if (sendMessage) this.sendActionBar(Component.translatable("rebar.message.disabled.world"))
+                return false
+            }
+
             return canCraft(schema, sendMessage)
         }
 

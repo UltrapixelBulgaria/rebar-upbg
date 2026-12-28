@@ -1,5 +1,11 @@
 package io.github.pylonmc.rebar.config
 
+import org.bukkit.World
+import org.bukkit.event.Event
+import org.bukkit.event.block.BlockEvent
+import org.bukkit.event.entity.EntityEvent
+import org.bukkit.event.inventory.InventoryEvent
+import org.bukkit.event.player.PlayerEvent
 import io.github.pylonmc.rebar.Rebar
 import io.github.pylonmc.rebar.config.adapter.ConfigAdapter
 import io.github.pylonmc.rebar.waila.Waila
@@ -68,6 +74,24 @@ object RebarConfig {
 
     @JvmField
     val DISABLED_ITEMS = config.getOrThrow("disabled-items", ConfigAdapter.SET.from(ConfigAdapter.NAMESPACED_KEY))
+
+    /** Names of the worlds where Rebar items and blocks cannot be used or placed */
+    @JvmField
+    val DISABLED_WORLDS: Set<String> = config.get("disabled-worlds", ConfigAdapter.SET.from(ConfigAdapter.STRING)) ?: emptySet()
+
+    @JvmStatic
+    fun isDisabledIn(world: World?) = world != null && world.name in DISABLED_WORLDS
+
+    internal fun isDisabledIn(event: Event): Boolean {
+        if (DISABLED_WORLDS.isEmpty()) return false
+        return isDisabledIn(when (event) {
+            is PlayerEvent -> event.player.world
+            is BlockEvent -> event.block.world
+            is EntityEvent -> event.entity.world
+            is InventoryEvent -> event.view.player.world
+            else -> null
+        })
+    }
 
     @JvmField
     val INVENTORY_TICKER_BASE_RATE = config.getOrThrow("inventory-ticker-base-rate", ConfigAdapter.LONG)
