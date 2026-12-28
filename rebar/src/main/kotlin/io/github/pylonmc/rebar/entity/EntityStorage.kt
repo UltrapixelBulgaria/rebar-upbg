@@ -302,7 +302,7 @@ object EntityStorage : Listener {
     @EventHandler
     private fun onEntityUnload(event: EntitiesUnloadEvent) {
         for (entity in event.entities) {
-            val rebarEntity = get(entity.uniqueId) ?: return
+            val rebarEntity = get(entity.uniqueId) ?: continue // other entities in the chunk may still be Rebar entities
 
             RebarEntity.serialize(rebarEntity)
             rebarEntity.onUnload()
