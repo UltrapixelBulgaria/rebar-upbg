@@ -25,6 +25,7 @@ import org.bukkit.event.world.WorldLoadEvent
 import org.jetbrains.annotations.ApiStatus
 import org.joml.Matrix4d
 import org.joml.Matrix4dc
+import org.joml.Vector3d
 import org.joml.Vector3dc
 import java.lang.ref.WeakReference
 import java.util.*
@@ -44,10 +45,10 @@ interface InteractableRebarItemDisplay : BinaryBvhTree.Element {
     val entity: ItemDisplay
 
     @get:ApiStatus.NonExtendable
-    override val boundingBoxTransform: Matrix4dc get() = boxes[entity.uniqueId]!!
+    override val boundingBoxTransform: Matrix4dc get() = boxes[entity.uniqueId] ?: MISSING_BOX
 
     @get:ApiStatus.NonExtendable
-    override val position: Vector3dc get() = positions[entity.uniqueId]!!
+    override val position: Vector3dc get() = positions[entity.uniqueId] ?: MISSING_POSITION
 
     /**
      * Call when the transformation or location of the entity has changed, in order to notify the interaction system about it
@@ -77,6 +78,11 @@ interface InteractableRebarItemDisplay : BinaryBvhTree.Element {
 
     companion object : Listener {
         private val trees = WeakHashMap<World, ReadWriteLockableReference<BinaryBvhTree<InteractableRebarItemDisplay>>>()
+
+        // A display that was removed but is still in a tree must not break every other click in the world, so it
+        // counts as a block far below the world that no ray can reach
+        private val MISSING_BOX: Matrix4dc = Matrix4d()
+        private val MISSING_POSITION: Vector3dc = Vector3d(0.0, -1.0e9, 0.0)
 
         private val boxes = mutableMapOf<UUID, Matrix4dc>()
         private val positions = mutableMapOf<UUID, Vector3dc>()
