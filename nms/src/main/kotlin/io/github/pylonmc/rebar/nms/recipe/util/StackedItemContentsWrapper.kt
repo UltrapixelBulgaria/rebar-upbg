@@ -3,12 +3,15 @@ package io.github.pylonmc.rebar.nms.recipe.util
 import io.github.pylonmc.rebar.item.RebarItem
 import io.github.pylonmc.rebar.nms.recipe.util.StackedItemContentsWrapper.rawGetter
 import io.papermc.paper.inventory.recipe.ItemOrExact
+import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.StackedContents
 import net.minecraft.world.entity.player.StackedItemContents
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.crafting.Recipe
 import org.bukkit.craftbukkit.inventory.CraftItemStack
 import java.lang.invoke.MethodHandle
 import java.lang.invoke.MethodHandles
+import java.util.function.Predicate
 import kotlin.math.min
 
 object StackedItemContentsWrapper {
@@ -48,4 +51,30 @@ fun StackedItemContents.accountStackRebar(stack: ItemStack, maxStackSize: Int = 
     }
 
     this.accountSimpleStack(stack)
+}
+
+/**
+ * Runs [block] while the plain material ingredients of [recipe] refuse Rebar items.
+ *
+ * Rebar items are accounted as [ItemOrExact.Exact], and Paper lets a plain ingredient accept an Exact whose material
+ * fits. Without this, an ingredient of an iron block would take any machine whose base item is an iron block.
+ * Ingredients that ask for an exact item or have their own predicate are left alone.
+ */
+fun <T> withoutRebarMaterialMatches(recipe: Recipe<*>, block: () -> T): T {
+    val plain = recipe.placementInfo().ingredients().filter { it.stackPredicate == null && !it.isExact }.distinct()
+    for (ingredient in plain) {
+        ingredient.stackPredicate = Predicate { stack ->
+            stack.`is`(ingredient.values)
+                    && Inventory.isUsableForCrafting(stack)
+                    && !RebarItem.isRebarItem(CraftItemStack.asBukkitMirror(stack))
+        }
+    }
+    try {
+        return block()
+    } finally {
+        // the ingredients belong to the server's recipe, so they must never keep our predicate
+        for (ingredient in plain) {
+            ingredient.stackPredicate = null
+        }
+    }
 }

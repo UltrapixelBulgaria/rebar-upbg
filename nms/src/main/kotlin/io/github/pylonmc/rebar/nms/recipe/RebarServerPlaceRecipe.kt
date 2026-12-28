@@ -3,6 +3,7 @@ package io.github.pylonmc.rebar.nms.recipe
 import io.github.pylonmc.rebar.item.RebarItem
 import io.github.pylonmc.rebar.nms.recipe.util.StackedItemContentsWrapper
 import io.github.pylonmc.rebar.nms.recipe.util.accountStackRebar
+import io.github.pylonmc.rebar.nms.recipe.util.withoutRebarMaterialMatches
 import io.papermc.paper.inventory.recipe.ItemOrExact
 import net.minecraft.recipebook.PlaceRecipeHelper
 import net.minecraft.recipebook.ServerPlaceRecipe
@@ -254,7 +255,10 @@ class RebarServerPlaceRecipe private constructor(
             }
 
             serverPlaceRecipe.fillCraftSlotsStackedContents(stackedItemContents)
-            return serverPlaceRecipe.tryPlaceRecipe(recipe, stackedItemContents)
+            // Covers the check and the choice of items: the player may have both the material and a Rebar item of it
+            return withoutRebarMaterialMatches(recipe.value()) {
+                serverPlaceRecipe.tryPlaceRecipe(recipe, stackedItemContents)
+            }
         }
 
         private fun clampToMaxStackSize(amount: Int, items: MutableList<ItemOrExact>): Int {
